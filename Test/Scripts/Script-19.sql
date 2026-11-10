@@ -1,0 +1,1 @@
+select * from C_Currency where C_Currency_ID = 294

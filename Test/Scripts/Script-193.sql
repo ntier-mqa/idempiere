@@ -1,0 +1,1 @@
+SELECT * FROM ZZ_WSP_ATR_Lookup_Mapping_Detail WHERE ZZ_WSP_ATR_Lookup_Mapping_Detail_ID=1000511

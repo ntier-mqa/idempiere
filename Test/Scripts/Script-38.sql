@@ -1,0 +1,1 @@
+SELECT adempiere.drop_primary_keys_bulk('adempiere','aet', false, true)

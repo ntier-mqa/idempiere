@@ -1,0 +1,1 @@
+select * from ad_window where AD_Window_uu='3fc65662-0782-4e79-9f9e-92c4636cc55e'

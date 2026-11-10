@@ -1,0 +1,2 @@
+SELECT dropout_reason_id, employee_name, employee_number_id, field_of_study_specify_id, learning_programme_detail_id, qualification_type_id, training_status_id, year_completed, year_enrolled, zz_wsp_employees_id, zz_wsp_atr_submitted_id, ad_client_id, ad_org_id, created, createdby, isactive, updated, updatedby, zz_wsp_atr_atr_detail_id, zz_wsp_atr_atr_detail_uu, total_training_cost, row_no, qualification
+FROM adempiere.zz_wsp_atr_atr_detail;

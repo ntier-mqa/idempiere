@@ -1,0 +1,1 @@
+SELECT * FROM M_Inventory WHERE M_Inventory_ID=1000037

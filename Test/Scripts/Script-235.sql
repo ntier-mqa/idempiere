@@ -1,0 +1,1 @@
+SELECT * FROM AD_Client WHERE AD_Client_ID=0

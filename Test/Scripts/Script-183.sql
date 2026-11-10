@@ -1,0 +1,1 @@
+select * from AD_Ref_Table

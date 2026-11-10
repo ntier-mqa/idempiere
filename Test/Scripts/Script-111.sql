@@ -1,0 +1,16 @@
+create table t_ZZ_Qualification_Type_Details_Ref as
+select *
+from ZZ_Qualification_Type_Details_Ref
+
+delete from ZZ_Qualification_Type_Details_Ref
+
+insert into ZZ_Qualification_Type_Details_Ref
+select * from t_ZZ_Qualification_Type_Details_Ref
+
+create table t_ZZ_Qualification_Type_Details_Ref0302 as
+select *
+from ZZ_Qualification_Type_Details_Ref
+
+
+insert into ZZ_Qualification_Type_Details_Ref
+select * from t_ZZ_Qualification_Type_Details_Ref0302

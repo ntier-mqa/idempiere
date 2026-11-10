@@ -1,0 +1,1 @@
+SELECT * FROM ZZ_Open_Application WHERE ZZ_Open_Application_ID=1000004

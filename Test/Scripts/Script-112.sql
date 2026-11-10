@@ -1,0 +1,4 @@
+'4ace9d73-8349-44a6-8d2d-5a0838c79362'
+
+
+SELECT * FROM R_MailText WHERE R_MailText_uu='4ace9d73-8349-44a6-8d2d-5a0838c79362'

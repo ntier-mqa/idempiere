@@ -1,0 +1,1 @@
+SELECT ZZSDF_ID,  ZZSdf_UU, IsActive FROM ZZSdf WHERE IsActive = 'Y';

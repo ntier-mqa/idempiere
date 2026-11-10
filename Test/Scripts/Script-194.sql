@@ -1,0 +1,1 @@
+update AD_ModelValidator set isactive = 'N' where modelvalidationclass = 'za.ntier.modelvalidator.NtierModelValidator';

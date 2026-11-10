@@ -1,0 +1,1 @@
+delete from zz_wf_audit

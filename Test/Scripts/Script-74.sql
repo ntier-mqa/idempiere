@@ -1,0 +1,1 @@
+SELECT value FROM paid_levies

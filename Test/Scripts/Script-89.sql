@@ -1,0 +1,2 @@
+delete from ZZ_WSP_ATR_Biodata_Detail
+where zz_wsp_atr_biodata_detail_ID > 0

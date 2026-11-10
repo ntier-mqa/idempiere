@@ -1,0 +1,1 @@
+select * from ad_user where email like ('%deirdre%')

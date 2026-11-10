@@ -1,0 +1,201 @@
+{
+	"folders": {},
+	"connections": {
+		"postgres-jdbc-1991352f60b-585ac2853ee0c799": {
+			"provider": "postgresql",
+			"driver": "postgres-jdbc",
+			"name": "MQA Prod",
+			"save-password": true,
+			"configuration": {
+				"host": "mqa.thruhere.net",
+				"port": "5400",
+				"database": "mqa",
+				"url": "jdbc:postgresql://mqa.thruhere.net:5400/mqa",
+				"configurationType": "MANUAL",
+				"home": "/usr/lib/postgresql/16",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"provider-properties": {
+					"@dbeaver-show-non-default-db@": "false",
+					"@dbeaver-chosen-role@": ""
+				},
+				"auth-model": "native"
+			}
+		},
+		"postgres-jdbc-199137435e7-33e95bfe9c16342": {
+			"provider": "postgresql",
+			"driver": "postgres-jdbc",
+			"name": "mqa UAT",
+			"save-password": true,
+			"configuration": {
+				"host": "mqauat.thruhere.net",
+				"port": "5400",
+				"database": "mqa",
+				"url": "jdbc:postgresql://mqauat.thruhere.net:5400/mqa",
+				"configurationType": "MANUAL",
+				"home": "/usr/lib/postgresql/16",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"properties": {
+					"connectTimeout": "20",
+					"loginTimeout": "20",
+					"escapeSyntaxCallMode": "callIfNoReturn"
+				},
+				"provider-properties": {
+					"@dbeaver-show-non-default-db@": "false",
+					"@dbeaver-chosen-role@": "",
+					"@dbeaver-show-template-db@": "false",
+					"@dbeaver-show-unavailable-db@": "false",
+					"show-database-statistics": "false",
+					"@dbeaver-read-all-data-types-db@": "false",
+					"read-keys-with-columns": "false",
+					"@dbeaver-use-prepared-statements-db@": "false",
+					"postgresql.dd.plain.string": "false",
+					"postgresql.dd.tag.string": "false"
+				},
+				"auth-model": "native"
+			}
+		},
+		"postgres-jdbc-199cd626eb9-a3fb6ae4ebd6e47": {
+			"provider": "postgresql",
+			"driver": "postgres-jdbc",
+			"name": "mqa Dev",
+			"save-password": true,
+			"configuration": {
+				"host": "mqauat.thruhere.net",
+				"port": "5401",
+				"database": "mqa",
+				"url": "jdbc:postgresql://mqauat.thruhere.net:5401/mqa",
+				"configurationType": "MANUAL",
+				"home": "/usr/lib/postgresql/16",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"properties": {
+					"connectTimeout": "20",
+					"loginTimeout": "20",
+					"escapeSyntaxCallMode": "callIfNoReturn"
+				},
+				"provider-properties": {
+					"@dbeaver-show-non-default-db@": "false",
+					"@dbeaver-chosen-role@": "",
+					"@dbeaver-show-template-db@": "false",
+					"@dbeaver-show-unavailable-db@": "false",
+					"show-database-statistics": "false",
+					"@dbeaver-read-all-data-types-db@": "false",
+					"read-keys-with-columns": "false",
+					"@dbeaver-use-prepared-statements-db@": "false",
+					"postgresql.dd.plain.string": "false",
+					"postgresql.dd.tag.string": "false"
+				},
+				"auth-model": "native"
+			},
+			"extensions": {
+				"ai.assistant": {
+					"confirmed": true,
+					"mcpEnabled": false,
+					"scope": "CURRENT_DATASOURCE"
+				}
+			}
+		},
+		"postgres-jdbc-19a018676d6-7cb5b8b7718d5470": {
+			"provider": "postgresql",
+			"driver": "postgres-jdbc",
+			"name": "Localhost",
+			"save-password": true,
+			"configuration": {
+				"host": "localhost",
+				"port": "5432",
+				"database": "mqa",
+				"url": "jdbc:postgresql://localhost:5432/mqa",
+				"configurationType": "MANUAL",
+				"home": "/usr/lib/postgresql/16",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"properties": {
+					"connectTimeout": "20",
+					"loginTimeout": "20",
+					"escapeSyntaxCallMode": "callIfNoReturn"
+				},
+				"provider-properties": {
+					"@dbeaver-show-non-default-db@": "false",
+					"@dbeaver-chosen-role@": "",
+					"@dbeaver-show-template-db@": "false",
+					"@dbeaver-show-unavailable-db@": "false",
+					"show-database-statistics": "false",
+					"@dbeaver-read-all-data-types-db@": "false",
+					"read-keys-with-columns": "false",
+					"@dbeaver-use-prepared-statements-db@": "false",
+					"postgresql.dd.plain.string": "false",
+					"postgresql.dd.tag.string": "false"
+				},
+				"auth-model": "native"
+			}
+		},
+		"microsoft-19a019b309d-166ba6af4ef1a7e3": {
+			"provider": "sqlserver",
+			"driver": "microsoft",
+			"name": "MQA MS SQL",
+			"save-password": true,
+			"configuration": {
+				"host": "ntierdev.thruhere.net",
+				"port": "1400",
+				"database": "MQA",
+				"url": "jdbc:sqlserver://;serverName\u003dntierdev.thruhere.net;port\u003d1400;databaseName\u003dMQA",
+				"configurationType": "MANUAL",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"provider-properties": {
+					"@dbeaver-show-all-schemas@": "false",
+					"sslTrustServerCertificate": "false"
+				},
+				"auth-model": "sqlserver_database"
+			},
+			"custom-properties": {
+				"resultset.maxrows": "5000"
+			}
+		},
+		"postgres-jdbc-19ae2f9dd5b-39aa21ef436fd0a5": {
+			"provider": "postgresql",
+			"driver": "postgres-jdbc",
+			"name": "Dazzle Prod",
+			"save-password": true,
+			"configuration": {
+				"host": "dazzle.thruhere.net",
+				"port": "2432",
+				"database": "idempiere",
+				"url": "jdbc:postgresql://dazzle.thruhere.net:2432/idempiere",
+				"configurationType": "MANUAL",
+				"home": "/usr/lib/postgresql/16",
+				"type": "dev",
+				"closeIdleConnection": true,
+				"properties": {
+					"connectTimeout": "20",
+					"loginTimeout": "20",
+					"ApplicationName": "Dazzle Prod",
+					"escapeSyntaxCallMode": "callIfNoReturn"
+				},
+				"provider-properties": {
+					"@dbeaver-show-non-default-db@": "true",
+					"@dbeaver-chosen-role@": ""
+				},
+				"auth-model": "native"
+			}
+		}
+	},
+	"connection-types": {
+		"dev": {
+			"name": "Development",
+			"color": "255,255,255",
+			"description": "Regular development database",
+			"auto-commit": true,
+			"confirm-execute": false,
+			"confirm-data-change": false,
+			"smart-commit": false,
+			"smart-commit-recover": true,
+			"auto-close-transactions": true,
+			"close-transactions-period": 1800,
+			"auto-close-connections": true,
+			"close-connections-period": 14400
+		}
+	}
+}
