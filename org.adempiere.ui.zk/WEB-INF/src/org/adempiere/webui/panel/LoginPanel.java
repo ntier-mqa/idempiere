@@ -597,97 +597,55 @@ public class LoginPanel extends Window implements EventListener<Event>
 	}
 
 	
+	/** AD_Client record whose attachment holds the MQA Terms and Conditions PDF */
+	private static final int TERMS_AD_CLIENT_ID = 1000000;
+	/** Static fallback used when no matching attachment is found on the client record */
+	private static final String TERMS_FALLBACK_PATH = "/WEB-INF/mqa/TERMS AND CONDITIONS MQA_DG APPLICATION PLATFORM.pdf";
+
+	/**
+	 * Download the MQA Terms and Conditions.
+	 * Uses the newest attachment entry on AD_Client 1000000 whose file name contains
+	 * "terms and conditions" (case insensitive), so MQA can replace the document
+	 * without a redeploy. Falls back to the static PDF in WEB-INF/mqa.
+	 */
 	private void openTermsAndConditions() {
-	    final String path = "/WEB-INF/mqa/TERMS AND CONDITIONS MQA_DG APPLICATION PLATFORM.pdf";
+	    MAttachmentEntry entry = null;
+	    try {
+	        entry = pickTermsEntry(MAttachment.get(Env.getCtx(), MClient.Table_ID, TERMS_AD_CLIENT_ID));
+	    } catch (Exception e) {
+	        logger.log(Level.WARNING, "Could not read Terms and Conditions attachment on AD_Client_ID=" + TERMS_AD_CLIENT_ID, e);
+	    }
+
+	    if (entry != null) {
+	        downloadEntry(entry, "TERMS AND CONDITIONS.pdf");
+	        return;
+	    }
+
 	    try {
 	        InputStream is = Executions.getCurrent()
-	                .getDesktop().getWebApp().getResourceAsStream(path);
+	                .getDesktop().getWebApp().getResourceAsStream(TERMS_FALLBACK_PATH);
 	        if (is == null) {
-	            Dialog.warn(0, "URLnotValid", "Terms file not found: " + path, null);
+	            Dialog.warn(0, "URLnotValid", "Terms and Conditions document not found", null);
 	            return;
 	        }
-	        AMedia media = new AMedia("TERMS AND CONDITIONS MQA_DG APPLICATION PLATFORM.pdf",
-	                                  "pdf", "application/pdf", is);
-	        Filedownload.save(media);   // ZK will close the stream afterwards
-	        // <-- do NOT close 'is' here
+	        String fileName = TERMS_FALLBACK_PATH.substring(TERMS_FALLBACK_PATH.lastIndexOf('/') + 1);
+	        Filedownload.save(new AMedia(fileName, "pdf", "application/pdf", is)); // ZK closes the stream
 	    } catch (Exception e) {
 	        Dialog.warn(0, "URLnotValid", e.getMessage(), null);
 	    }
 	}
-	
-	/*
-	private void openTermsAndConditions() {
-	    // AD_Client record to read the attachment from
-	    final int AD_CLIENT_ID = 1000000;  // or Env.getAD_Client_ID(Env.getCtx())
-	    final String EXPECTED_FILENAME = "TERMS AND CONDITIONS MQA_DG APPLICATION PLATFORM.pdf";
 
-	    try {
-	        // Get attachment on AD_Client
-	        MAttachment attachment = MAttachment.get(
-	                Env.getCtx(),
-	                MClient.Table_ID,   // table = AD_Client
-	                AD_CLIENT_ID        // record = 1000000
-	        );
+	private static MAttachmentEntry pickTermsEntry(MAttachment attachment) {
+	    if (attachment == null || attachment.getEntryCount() == 0) return null;
 
-	        if (attachment == null || attachment.getEntryCount() == 0) {
-	            Dialog.warn(0, "URLnotValid",
-	                    "No attachment found on AD_Client_ID=" + AD_CLIENT_ID, null);
-	            return;
-	        }
-
-	        // Find the desired entry (by name, or fall back to first PDF)
-	        int entryIndex = -1;
-	        for (int i = 0; i < attachment.getEntryCount(); i++) {
-	            String name = attachment.getEntryName(i);
-	            if (EXPECTED_FILENAME.equalsIgnoreCase(name)) {
-	                entryIndex = i;
-	                break;
-	            }
-	        }
-
-	        // If not found by exact name, optionally take the first .pdf
-	        if (entryIndex == -1) {
-	            for (int i = 0; i < attachment.getEntryCount(); i++) {
-	                String name = attachment.getEntryName(i);
-	                if (name != null && name.toLowerCase().endsWith(".pdf")) {
-	                    entryIndex = i;
-	                    break;
-	                }
-	            }
-	        }
-
-	        if (entryIndex == -1) {
-	            Dialog.warn(0, "URLnotValid",
-	                    "No PDF attachment found on AD_Client_ID=" + AD_CLIENT_ID, null);
-	            return;
-	        }
-
-	        String fileName = attachment.getEntryName(entryIndex);
-	        byte[] data = attachment.getEntryData(entryIndex);
-	        if (data == null || data.length == 0) {
-	            Dialog.warn(0, "URLnotValid",
-	                    "Attachment data is empty for: " + fileName, null);
-	            return;
-	        }
-
-	        InputStream is = new ByteArrayInputStream(data);
-
-	        AMedia media = new AMedia(
-	                fileName,
-	                "pdf",
-	                "application/pdf",
-	                is
-	        );
-
-	        Filedownload.save(media); // ZK will handle the stream
-	        // Do not close 'is' here – ZK/AMedia handles it.
-
-	    } catch (Exception e) {
-	        Dialog.warn(0, "URLnotValid", e.getMessage(), null);
+	    // Newest entry first, in case more than one version is attached
+	    for (int i = attachment.getEntryCount() - 1; i >= 0; i--) {
+	        MAttachmentEntry e = attachment.getEntry(i);
+	        if (e == null || e.getName() == null || e.getData() == null || e.getData().length == 0) continue;
+	        if (e.getName().toLowerCase().contains("terms and conditions")) return e;
 	    }
+	    return null;
 	}
-	
-	*/
 
 
 
