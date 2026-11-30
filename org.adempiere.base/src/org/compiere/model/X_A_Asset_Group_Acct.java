@@ -33,7 +33,7 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 	/**
 	 *
 	 */
-	private static final long serialVersionUID = 20241222L;
+	private static final long serialVersionUID = 20261028L;
 
     /** Standard Constructor */
     public X_A_Asset_Group_Acct (Properties ctx, int A_Asset_Group_Acct_ID, String trxName)
@@ -59,6 +59,7 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 // 0
 			setUseLifeYears_F (Env.ZERO);
 // 0
+			setZZDisposedProrated (null);
         } */
     }
 
@@ -86,6 +87,7 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 // 0
 			setUseLifeYears_F (Env.ZERO);
 // 0
+			setZZDisposedProrated (null);
         } */
     }
 
@@ -113,6 +115,7 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 // 0
 			setUseLifeYears_F (Env.ZERO);
 // 0
+			setZZDisposedProrated (null);
         } */
     }
 
@@ -140,6 +143,7 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 // 0
 			setUseLifeYears_F (Env.ZERO);
 // 0
+			setZZDisposedProrated (null);
         } */
     }
 
@@ -965,5 +969,52 @@ public class X_A_Asset_Group_Acct extends PO implements I_A_Asset_Group_Acct, I_
 		if (bd == null)
 			 return Env.ZERO;
 		return bd;
+	}
+
+	public I_C_ValidCombination getZZDisposalProratedAdj_A() throws RuntimeException
+	{
+		return (I_C_ValidCombination)MTable.get(getCtx(), I_C_ValidCombination.Table_ID)
+			.getPO(getZZDisposalProratedAdj_Acct(), get_TrxName());
+	}
+
+	/** Set Disposal Prorated Adj Acct.
+		@param ZZDisposalProratedAdj_Acct Disposal Prorated Adj Acct
+	*/
+	public void setZZDisposalProratedAdj_Acct (int ZZDisposalProratedAdj_Acct)
+	{
+		set_Value (COLUMNNAME_ZZDisposalProratedAdj_Acct, Integer.valueOf(ZZDisposalProratedAdj_Acct));
+	}
+
+	/** Get Disposal Prorated Adj Acct.
+		@return Disposal Prorated Adj Acct	  */
+	public int getZZDisposalProratedAdj_Acct()
+	{
+		Integer ii = (Integer)get_Value(COLUMNNAME_ZZDisposalProratedAdj_Acct);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+
+	/** ZZDisposedProrated AD_Reference_ID=319 */
+	public static final int ZZDISPOSEDPRORATED_AD_Reference_ID=319;
+	/** No = N */
+	public static final String ZZDISPOSEDPRORATED_No = "N";
+	/** Yes = Y */
+	public static final String ZZDISPOSEDPRORATED_Yes = "Y";
+	/** Set Disposed Prorated.
+		@param ZZDisposedProrated A asset or asset group can be disposed prorated
+	*/
+	public void setZZDisposedProrated (String ZZDisposedProrated)
+	{
+
+		set_Value (COLUMNNAME_ZZDisposedProrated, ZZDisposedProrated);
+	}
+
+	/** Get Disposed Prorated.
+		@return A asset or asset group can be disposed prorated
+	  */
+	public String getZZDisposedProrated()
+	{
+		return (String)get_Value(COLUMNNAME_ZZDisposedProrated);
 	}
 }
