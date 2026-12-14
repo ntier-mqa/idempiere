@@ -385,7 +385,7 @@ public class GeneralRegistrationWindow extends Window implements org.zkoss.zk.ui
         mailText.setLanguage(Env.getContext(Env.getCtx(), Env.LANGUAGE));
         if (userOrNull != null) mailText.setUser(userOrNull);
         if (ctxVars != null) for (Map.Entry<String,String> e : ctxVars.entrySet())
-            Env.setContext(Env.getCtx(), "#" + e.getKey(), e.getValue() == null ? "" : e.getValue().trim());
+            Env.setContext(Env.getCtx(), "#" + e.getKey(), SDFRegistrationWindow.escapeTemplateValue(e.getValue(), mailText.isHtml()));
 
         String body = mailText.getMailText(true, true, true);
         body = Env.parseVariable(body, userOrNull, null, true);

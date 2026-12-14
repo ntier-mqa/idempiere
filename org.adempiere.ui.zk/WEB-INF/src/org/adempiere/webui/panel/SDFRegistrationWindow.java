@@ -306,7 +306,7 @@ public class SDFRegistrationWindow extends Window implements org.zkoss.zk.ui.eve
         mailText.setLanguage(Env.getContext(Env.getCtx(), Env.LANGUAGE));
         if (userOrNull != null) mailText.setUser(userOrNull);
         if (ctxVars != null) for (Map.Entry<String,String> e : ctxVars.entrySet())
-            Env.setContext(Env.getCtx(), "#" + e.getKey(), e.getValue() == null ? "" : e.getValue().trim());
+            Env.setContext(Env.getCtx(), "#" + e.getKey(), escapeTemplateValue(e.getValue(), mailText.isHtml()));
 
         String body = mailText.getMailText(true, true, true);
         body = Env.parseVariable(body, userOrNull, null, true);
@@ -319,6 +319,21 @@ public class SDFRegistrationWindow extends Window implements org.zkoss.zk.ui.eve
         else { email.setSubject(mailText.getMailHeader()); email.setMessageText(body); }
         if (!email.isValid() && !email.isValid(true)) return false;
         return EMail.SENT_OK.equals(email.send());
+    }
+
+    /**
+     * Make a value safe to substitute into a mail template.
+     * The body is parsed twice for @tag@ variables, so a literal '@' in the value (e.g. in a
+     * generated password) would start a bogus tag and swallow text; '@@' is the parser's escape
+     * and comes out as a single '@'. For HTML templates, '<', '>' and '&' are escaped too,
+     * otherwise a password like "7<kQ..." is read by the mail client as a tag and cut off.
+     */
+    public static String escapeTemplateValue(String value, boolean html) {
+        if (value == null) return "";
+        String v = value.trim();
+        if (html)
+            v = v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+        return v.replace("@", "@@");
     }
 
     private boolean isNameValid() { return !nvl(txtName.getValue()).isEmpty(); }

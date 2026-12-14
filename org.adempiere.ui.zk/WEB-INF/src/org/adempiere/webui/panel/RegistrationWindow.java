@@ -369,7 +369,7 @@ public class RegistrationWindow extends Window implements org.zkoss.zk.ui.event.
         // Push variables into context  as #Key
         if (ctxVars != null) {
             for (Map.Entry<String, String> e : ctxVars.entrySet()) {
-                Env.setContext(Env.getCtx(), "#" + e.getKey(), safeTrim(e.getValue()));
+                Env.setContext(Env.getCtx(), "#" + e.getKey(), SDFRegistrationWindow.escapeTemplateValue(e.getValue(), mailText.isHtml()));
             }
         }
 
