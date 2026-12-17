@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -40,42 +41,70 @@ public final class ZZ_MenuLinksBuilder {
 
 	private ZZ_MenuLinksBuilder() {}
 
-	/**
-	 * Creates and adds the header panel (year/title/date range) and the fixed,
-	 * scrollable menu to the provided components list. Minimal controller code.
-	 */
+	/** "My Applications" menu entry: always shown once, at the top of the first window block. */
+	private static final int MY_APPLICATIONS_MENU_ID = 1000072;
 
+	/**
+	 * Builds the dashboard's left panel: one block per concurrent open application
+	 * window (ZZ_Open_Application approved and with now() between its start and end date),
+	 * each with its own year/title/date-range/countdown header followed by the menu entries
+	 * of that window's programmes. The blocks are stacked in one scrollable panel, so
+	 * scrolling down reveals the next concurrent window.
+	 */
 	public static void attachHeaderAndMenu(List<Component> components,
 			MDashboardContent dashboardContent,
 			EventListener<Event> clickListener) {
 
-		// 1) Header first
-		Div header = buildHeaderPanel();
+		Div panel = new Div();
+		panel.setSclass("zz-windows");
 
-		// ⬇⬇⬇ CHANGE THIS ⬇⬇⬇
-		// components.add(header);           // old – appends at bottom
-		components.add(0, header);          // new – put header before iframe
-		// ⬆⬆⬆
+		List<HeaderData> windows = fetchOpenWindows();
+		if (windows.isEmpty()) {
+			// No window open: keep the empty header and still offer "My Applications"
+			Div block = new Div();
+			block.setSclass("zz-window-block");
+			block.appendChild(buildHeaderPanel(new HeaderData()));
+			Vlayout list = baseList("0");
+			appendMenuButton(list, dashboardContent, MY_APPLICATIONS_MENU_ID, clickListener);
+			block.appendChild(list);
+			panel.appendChild(block);
+		}
 
-		// 2) Menu list
-		Vlayout list = fromQuery(dashboardContent, clickListener, "0");
-		list.setSclass("menu-links");
-		list.setStyle("overflow-y:auto;margin:0;");
+		boolean first = true;
+		for (HeaderData window : windows) {
+			Div block = new Div();
+			block.setSclass("zz-window-block");
+			block.appendChild(buildHeaderPanel(window));
 
-		Div fixed = new Div();
-		fixed.setSclass("zz-fixedmenu");
-		fixed.appendChild(list);
-		fixed.setId("zzFixedMenu");
-
+			Vlayout list = baseList("0");
+			if (first) {
+				appendMenuButton(list, dashboardContent, MY_APPLICATIONS_MENU_ID, clickListener);
+				first = false;
+			}
+			for (int menuId : fetchMenuIdsForWindow(window.openApplicationId)) {
+				appendMenuButton(list, dashboardContent, menuId, clickListener);
+			}
+			block.appendChild(list);
+			panel.appendChild(block);
+		}
 
 		Style css = new Style();
-
-
 		css.setContent(
-				".zz-headerwrap{ left:35px!important; padding-left:0!important; }" +
-				// 🔹 existing rules
-				".zz-fixedmenu{position:fixed; top:var(--menuTop, 280px); left:60px !important; z-index:2000;}" +
-				".zz-fixedmenu .menu-links{max-height:calc(100vh - var(--menuTop, 280px) - 12px); overflow-y:auto;}" +
+				".zz-windows{" +
+				"position:absolute;" +
+				"top:32px;" +
+				"left:35px;" +
+				"z-index:2100;" +
+				"padding:24px 12px 0 0;" +
+				"overflow-y:auto;" +
+				"overflow-x:hidden;" +
+				"max-height:calc(100vh - 56px);" +
+				"scrollbar-width:thin;" +
+				"scrollbar-color:rgba(255,255,255,0.6) transparent;" +
+				"background:transparent;" +
+				"}" +
+				".zz-windows .zz-window-block + .zz-window-block{margin-top:40px;}" +
+				".zz-windows .zz-windowheader{margin:0 0 12px 0;}" +
 
 		    ".dashboard-widget .z-panelchildren{" +
 		    "overflow:hidden !important;" +
@@ -97,13 +126,6 @@ public final class ZZ_MenuLinksBuilder {
 		    "background-size:cover;" +
 		    "background-position:center top;" +
 		    "}" +
-		    ".zz-headerwrap{" +
-		    "position:absolute;" +
-		    "top:32px;" +
-		    "left:48px;" +
-		    "z-index:2100;" +
-		    "background:transparent;" +
-		    "}" +
 		    ".dashboard-widget .z-panel-header{display:none!important;}" +
 		    "/* Remove header bar + underline for dashboard widgets on Home tab */" +
 		    ".desktop-home-tabpanel .dashboard-widget > .z-panel-head," +
@@ -117,22 +139,13 @@ public final class ZZ_MenuLinksBuilder {
 		    "}"  +
 		    ".desktop-home-tabpanel .dashboard-widget {" +
 		    "  margin-top: -37px !important;" +
-		    "}"  
-
-
-
-
+		    "}"
 				);
-		fixed.appendChild(css);
+		panel.appendChild(css);
 
+		components.add(0, panel);          // before the iframe
 
-
-
-
-		// only once:
-		components.add(fixed);
-
-		installMenuTopAutoCalc(header);
+		installPanelHeightAutoCalc(panel);
 
 		// policy footer…
 		Div policyFooter = new Div();
@@ -148,34 +161,20 @@ public final class ZZ_MenuLinksBuilder {
 		components.add(policyFooter);
 	}
 
-
-
-
-
-
-
-
-
-
+	private static void appendMenuButton(Vlayout list, MDashboardContent dashboardContent,
+			int menuId, EventListener<Event> clickListener) {
+		I_AD_Menu menu = dashboardContent.getAD_Menu(menuId);
+		if (menu == null) return;
+		list.appendChild(makeButton(menuId, menu.getName(), clickListener));
+	}
 
 	// ============================================================
-	// HEADER BUILDER (year/title/dates)
+	// HEADER BUILDER (year/title/dates) – one per open window
 	// ============================================================
-	private static Div buildHeaderPanel() {
-		HeaderData data = fetchHeaderData();
-
+	private static Div buildHeaderPanel(HeaderData data) {
 		Div wrapper = new Div();
-		wrapper.setId("zzHeaderPanel");  
-		wrapper.setSclass("zz-headerwrap");  
-		
-		wrapper.setStyle(
-			    "background: transparent;" +
-			    "padding:24px 0;" +      // remove extra left padding
-			    "border-radius:16px;" +
-			    "margin:0 0 16px 0;" +
-			    "box-shadow:none;" +
-			    "color:#fff;"
-			);
+		wrapper.setSclass("zz-windowheader");
+		wrapper.setStyle("background:transparent;color:#fff;");
 
 		Vlayout v = new Vlayout();
 		v.setSpacing("2px");
@@ -183,7 +182,6 @@ public final class ZZ_MenuLinksBuilder {
 
 		// Line 1: Year (C_Year.description)
 		Label lblYear = new Label(data.yearText == null || data.yearText.isBlank() ? "—" : data.yearText.trim());
-		//lblYear.setStyle("display:block;font-size:48px;font-weight:800;letter-spacing:1px;line-height:1.0;margin:0 0 6px 0;");  Not so white
 		lblYear.setStyle(
 				"display:block;font-size:48px;font-weight:800;letter-spacing:1px;line-height:1.0;margin:0 0 6px 0;"
 						+ "color:rgba(255,255,255,0.96);"
@@ -198,22 +196,21 @@ public final class ZZ_MenuLinksBuilder {
 		lblTitle.setStyle("display:block;font-size:36px;font-weight:900;text-transform:uppercase;line-height:1.0;color:#ff6a00;margin:0 0 8px 0;");
 		v.appendChild(lblTitle);
 
-				
-		// Line 3: "1st Window | dd MMMM yyyy HH:mm - dd MMMM yyyy HH:mm"
-		
-		String windowLine = data.window + " Window | —";
+		// Line 3: "1st Window | dd MMMM yyyy Time HH:mm - dd MMMM yyyy Time HH:mm"
+		String windowPrefix = (data.window == null || data.window.isBlank())
+				? "Window" : data.window.trim() + " Window";
+		String windowLine = windowPrefix + " | —";
 		if (data.startDT != null && data.endDT != null) {
 		    DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd MMMM uuuu");
 		    DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm");
 
 		    windowLine =
-		        data.window + " Window | "
+		        windowPrefix + " | "
 		        + dateFmt.format(data.startDT) + " Time " + timeFmt.format(data.startDT)
 		        + " - "
 		        + dateFmt.format(data.endDT)   + " Time " + timeFmt.format(data.endDT);
 		}
 		Label lblWindow = new Label(windowLine);
-		
 		lblWindow.setStyle(
 			    "display:block;font-size:18px;font-weight:600;letter-spacing:0.3px;margin:0;"
 			  + "color:rgba(255,255,255,0.92);"
@@ -233,8 +230,6 @@ public final class ZZ_MenuLinksBuilder {
 		return wrapper;
 	}
 
-	
-	
 	private static String buildRemainingText(LocalDateTime endDT) {
 	    if (endDT == null) return "—";
 
@@ -260,8 +255,9 @@ public final class ZZ_MenuLinksBuilder {
 	    String timePart =  days + " days " + hours + " hours " + minutes + " minutes";
 	    return timePart + " remaining before close";
 	}
-	
+
 	private static class HeaderData {
+	    int openApplicationId;
 	    String window;  // 1st ,2nd , 3rd ...
 	    String yearText;
 	    String menuTitle;
@@ -270,12 +266,13 @@ public final class ZZ_MenuLinksBuilder {
 	    LocalDateTime endDT;
 	}
 
-	
-	private static HeaderData fetchHeaderData() {
-	    HeaderData h = new HeaderData();
+	/** All currently open windows, the one closing soonest first. */
+	private static List<HeaderData> fetchOpenWindows() {
+	    List<HeaderData> result = new ArrayList<>();
 
 	    final String sql =
-	        "SELECT y.description AS year_desc, " +
+	        "SELECT oa.zz_open_application_id, " +
+	        "       y.description AS year_desc, " +
 	        "       oa.zz_menu_title, " +
 	        "       oa.startdate     AS start_ts, " +
 	        "       oa.enddate       AS end_ts, " +
@@ -285,13 +282,14 @@ public final class ZZ_MenuLinksBuilder {
 	        "WHERE oa.isactive = 'Y' " +
 	        "  AND oa.zz_docstatus = 'AP' " +
 	        "  AND now() BETWEEN oa.startdate AND oa.enddate " +
-	        "ORDER BY oa.startdate DESC " +
-	        "LIMIT 1";
+	        "ORDER BY oa.enddate ASC, oa.startdate ASC, oa.zz_open_application_id";
 
 	    try (PreparedStatement ps = DB.prepareStatement(sql, null);
 	         ResultSet rs = ps.executeQuery()) {
 
-	        if (rs.next()) {
+	        while (rs.next()) {
+	            HeaderData h = new HeaderData();
+	            h.openApplicationId = rs.getInt("zz_open_application_id");
 	            h.yearText  = rs.getString("year_desc");
 	            h.menuTitle = rs.getString("zz_menu_title");
 	            h.window    = rs.getString("zz_window");
@@ -301,11 +299,61 @@ public final class ZZ_MenuLinksBuilder {
 
 	            if (st != null) h.startDT = st.toLocalDateTime();
 	            if (et != null) h.endDT   = et.toLocalDateTime();
+	            result.add(h);
 	        }
 	    } catch (Exception e) {
-	        log.warning("Failed to load header data: " + e.getMessage());
+	        log.warning("Failed to load open application windows: " + e.getMessage());
 	    }
-	    return h;
+	    return result;
+	}
+
+	/** AD_Menu_IDs of the programme forms belonging to one open window, by menu name. */
+	private static List<Integer> fetchMenuIdsForWindow(int openApplicationId) {
+		List<Integer> ids = new ArrayList<>();
+
+		final String sql =
+				"WITH window_programs AS ( "
+						+ "    SELECT DISTINCT TRIM(both ' ' FROM x)::NUMERIC AS zz_program_master_data_id "
+						+ "    FROM adempiere.zz_open_application oa "
+						+ "    CROSS JOIN LATERAL unnest(string_to_array(oa.zz_programs, ',')) AS t(x) "
+						+ "    WHERE oa.zz_open_application_id = ? "
+						+ "      AND oa.zz_programs IS NOT NULL "
+						+ "      AND TRIM(both ' ' FROM x) <> '' "
+						+ "), "
+						+ "program_uu AS ( "
+						+ "    SELECT p.zz_program_master_data_uu "
+						+ "    FROM adempiere.zz_program_master_data p "
+						+ "    JOIN window_programs w ON w.zz_program_master_data_id = p.zz_program_master_data_id "
+						+ "    WHERE p.isactive = 'Y' "
+						+ "      AND p.zz_program_master_data_uu IS NOT NULL "
+						+ ") "
+						+ "SELECT DISTINCT m.ad_menu_id, m.name "
+						+ "FROM adempiere.ad_menu m "
+						+ "JOIN adempiere.ad_form f ON f.ad_form_id = m.ad_form_id "
+						+ "JOIN program_uu u "
+						+ "  ON m.predefinedcontextvariables ILIKE ('%' || 'ZZ_Program_Master_Data_UU=' || u.zz_program_master_data_uu || '%') "
+						+ "WHERE m.isactive = 'Y' "
+						+ "  AND m.issummary = 'N' "
+						+ "  AND f.ad_form_id = 1000000 "
+						+ "  AND m.ad_menu_id <> " + MY_APPLICATIONS_MENU_ID + " "
+						+ "ORDER BY m.name ASC, m.ad_menu_id";
+
+		PreparedStatement ps = null;
+		ResultSet rs = null;
+		try {
+			ps = DB.prepareStatement(sql, null);
+			ps.setInt(1, openApplicationId);
+			rs = ps.executeQuery();
+			while (rs.next()) {
+				ids.add(rs.getInt(1));
+			}
+		} catch (Exception e) {
+			log.warning("Failed to load menu for open application window "
+					+ openApplicationId + ": " + e.getMessage());
+		} finally {
+			DB.close(rs, ps);
+		}
+		return ids;
 	}
 
 	// ============================================================
@@ -474,52 +522,30 @@ public final class ZZ_MenuLinksBuilder {
 		return btn;
 	}
 
-	private static void installMenuTopAutoCalc(org.zkoss.zul.Div hook) {
+	/** Caps the windows panel's height to the visible viewport so it scrolls. */
+	private static void installPanelHeightAutoCalc(org.zkoss.zul.Div hook) {
 		final String INIT_JS =
 				"(function(){"
-						+ "  function alignMenu(){"
-						+ "    var header = document.getElementById('zzHeaderPanel');"
-						+ "    var fixed  = document.querySelector('.zz-fixedmenu');"
-						+ "    if(!fixed) return;"
-						+ "    var top = 280;"
-						+ "    var desiredLeft = 0;"
-						+ "    if(header){"
-						+ "      var hr = header.getBoundingClientRect();"
-						+ "      top = hr.bottom + 12;"
-						+ "      // header text left: first label inside the header"
-						+ "      var firstHeaderLabel = header.querySelector('.z-label');"
-						+ "      var headerTextLeft = firstHeaderLabel ? firstHeaderLabel.getBoundingClientRect().left : hr.left;"
-						+ "      // menu text left: first menu button inner content"
-						+ "      var firstBtnContent = fixed.querySelector('.z-toolbarbutton .z-toolbarbutton-content');"
-						+ "      var innerOffset = 0;"
-						+ "      if(firstBtnContent){"
-						+ "        // measure how far the inner text is from the fixed wrapper's left"
-						+ "        var fr = fixed.getBoundingClientRect();"
-						+ "        var br = firstBtnContent.getBoundingClientRect();"
-						+ "        innerOffset = br.left - fr.left;"
-						+ "      }"
-						+ "      // optional small gutter to move slightly more right (adjust as needed)"
-						+ "      var tweak = 6;  /* try 6–12 if you want more */"
-						+ "      desiredLeft = Math.max(0, Math.round(headerTextLeft - innerOffset + tweak));"
+						+ "  function fitPanel(){"
+						+ "    var panels = document.querySelectorAll('.zz-windows');"
+						+ "    for (var i = 0; i < panels.length; i++){"
+						+ "      var p = panels[i];"
+						+ "      var top = p.getBoundingClientRect().top;"
+						+ "      p.style.maxHeight = Math.max(150, Math.round(window.innerHeight - top - 12)) + 'px';"
 						+ "    }"
-						+ "    fixed.style.setProperty('--menuTop', top + 'px');"
-						+ "    fixed.style.left = desiredLeft + 'px';"
 						+ "  }"
-						+ "  if(!window.__zzMenuAlignInstalled){"
-						+ "    window.__zzMenuAlignInstalled = true;"
-						+ "    window.addEventListener('resize', alignMenu, {passive:true});"
-						+ "    window.addEventListener('scroll', alignMenu, {passive:true});"
+						+ "  if(!window.__zzWindowsPanelInstalled){"
+						+ "    window.__zzWindowsPanelInstalled = true;"
+						+ "    window.addEventListener('resize', fitPanel, {passive:true});"
 						+ "  }"
-						+ "  alignMenu();"
+						+ "  fitPanel();"
 						+ "})();";
 
 		hook.addEventListener(org.zkoss.zk.ui.event.Events.ON_CREATE,
 				ev -> org.zkoss.zk.ui.util.Clients.evalJavaScript(INIT_JS));
 
 		hook.addEventListener(org.zkoss.zk.ui.event.Events.ON_AFTER_SIZE,
-				ev -> org.zkoss.zk.ui.util.Clients.evalJavaScript(
-						"(function(){ if(window.__zzMenuAlignInstalled){ var e=new Event('resize'); window.dispatchEvent(e);} })();"
-						));
+				ev -> org.zkoss.zk.ui.util.Clients.evalJavaScript(INIT_JS));
 
 		if (org.zkoss.zk.ui.Executions.getCurrent() == null && hook.getDesktop() != null) {
 			org.zkoss.zk.ui.Executions.schedule(
